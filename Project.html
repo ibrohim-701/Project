@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Uzum Market - Onlayn do‘kon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f5f5f7;
+            color: #1f1f1f;
+        }
+
+        /* Header */
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 16px 0;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6a00, #ee0979);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            display: flex;
+            background: #f0f0f0;
+            border-radius: 48px;
+            overflow: hidden;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-bar button {
+            background: #ff6a00;
+            border: none;
+            padding: 0 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .search-bar button:hover {
+            background: #e55a00;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .cart-icon:hover {
+            background: #e4e4e4;
+        }
+
+        .cart-count {
+            background: #ff6a00;
+            color: white;
+            border-radius: 30px;
+            padding: 2px 8px;
+            font-size: 14px;
+        }
+
+        /* Kategoriyalar */
+        .categories {
+            background: white;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 8px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .categories-list {
+            display: inline-flex;
+            gap: 28px;
+            list-style: none;
+            padding: 0 20px;
+        }
+
+        .categories-list li {
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 0;
+            transition: 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .categories-list li.active, .categories-list li:hover {
+            color: #ff6a00;
+            border-bottom-color: #ff6a00;
+        }
+
+        /* Mahsulotlar grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            background: #fafafa;
+        }
+
+        .product-info {
+            padding: 16px;
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .price {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ff6a00;
+            margin: 8px 0;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            font-size: 14px;
+            color: gray;
+            margin-left: 8px;
+        }
+
+        .add-to-cart {
+            background: #ff6a00;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .add-to-cart:hover {
+            background: #e55a00;
+        }
+
+        /* Savat paneli */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.25s;
+        }
+
+        .cart-overlay.open {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            z-index: 201;
+            transform: translateX(100%);
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-overlay.open .cart-sidebar {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .close-cart {
+            cursor: pointer;
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .cart-items-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .cart-item-img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+        }
+
+        .cart-item-price {
+            color: #ff6a00;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .cart-item-actions button {
+            background: #eee;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-total {
+            padding: 20px;
+            border-top: 2px solid #eee;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-btn {
+            background: #ff6a00;
+            color: white;
+            width: calc(100% - 40px);
+            margin: 0 20px 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #aaa;
+            margin-top: 50px;
+        }
+
+        footer {
+            background: #1e1e2a;
+            color: white;
+            text-align: center;
+            padding: 32px 20px;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 680px) {
+            .header-inner {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-bar {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="container">
+        <div class="header-inner">
+            <div class="logo">🛍️ UZUM MARKET</div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Mahsulot qidirish...">
+                <button id="searchBtn">Qidirish</button>
+            </div>
+            <div class="cart-icon" id="openCartBtn">
+                🛒 Savat <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="categories">
+    <ul class="categories-list" id="categoriesList">
+        <li data-cat="all" class="active">Barchasi</li>
+        <li data-cat="smartfon">Smartfonlar</li>
+        <li data-cat="noutbuk">Noutbuklar</li>
+        <li data-cat="audio">Aудио & Gadjetlar</li>
+        <li data-cat="kIyim">Kiyimlar</li>
+    </ul>
+</div>
+
+<div class="container">
+    <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<footer>
+    © 2025 Uzum Market — Eng yaxshi tovarlar, tezkor yetkazib berish.
+</footer>
+
+<!-- Savat paneli -->
+<div class="cart-overlay" id="cartOverlay">
+    <div class="cart-sidebar">
+        <div class="cart-header">
+            <span>Savatim 🛒</span>
+            <span class="close-cart" id="closeCartBtn">&times;</span>
+        </div>
+        <div class="cart-items-list" id="cartItemsList">
+            <div class="empty-cart">Savat hozircha bo‘sh</div>
+        </div>
+        <div class="cart-total">
+            <span>Jami:</span>
+            <span id="cartTotalPrice">0 so‘m</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">Buyurtma berish</button>
+    </div>
+</div>
+
+<script>
+    // Mahsulotlar ma'lumotlar bazasi
+    const products = [
+        { id: 1, name: "iPhone 15 Pro", category: "smartfon", price: 12990000, oldPrice: 14500000, image: "https://picsum.photos/id/0/300/300", desc: "A17 Pro chip" },
+        { id: 2, name: "Samsung Galaxy S24", category: "smartfon", price: 9990000, oldPrice: 11500000, image: "https://picsum.photos/id/1/300/300" },
+        { id: 3, name: "MacBook Air M2", category: "noutbuk", price: 14999000, oldPrice: 16500000, image: "https://picsum.photos/id/2/300/300" },
+        { id: 4, name: "Asus ROG Strix", category: "noutbuk", price: 11200000, oldPrice: 12900000, image: "https://picsum.photos/id/3/300/300" },
+        { id: 5, name: "AirPods Pro 2", category: "audio", price: 2890000, oldPrice: 3490000, image: "https://picsum.photos/id/4/300/300" },
+        { id: 6, name: "JBL Go 3", category: "audio", price: 590000, oldPrice: 890000, image: "https://picsum.photos/id/5/300/300" },
+        { id: 7, name: "Erkaklar ko'ylagi", category: "kIyim", price: 450000, oldPrice: 690000, image: "https://picsum.photos/id/20/300/300" },
+        { id: 8, name: "Sport krossovkalar", category: "kIyim", price: 790000, oldPrice: 990000, image: "https://picsum.photos/id/21/300/300" },
+        { id: 9, name: "Xiaomi 13T", category: "smartfon", price: 6490000, oldPrice: 7990000, image: "https://picsum.photos/id/22/300/300" },
+        { id: 10, name: "Lenovo Legion 5", category: "noutbuk", price: 10499000, oldPrice: 11990000, image: "https://picsum.photos/id/23/300/300" },
+        { id: 11, name: "Samsung Buds2", category: "audio", price: 1290000, oldPrice: 1690000, image: "https://picsum.photos/id/24/300/300" },
+        { id: 12, name: "Qishki shlyapa", category: "kIyim", price: 149000, oldPrice: 199000, image: "https://picsum.photos/id/25/300/300" }
+    ];
+
+    let cart = []; // { id, quantity, product }
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    // LocalStorage dan savatni yuklash
+    function loadCartFromStorage() {
+        const stored = localStorage.getItem("uzum_cart");
+        if(stored) {
+            cart = JSON.parse(stored);
+        } else {
+            cart = [];
+        }
+        updateCartUI();
+    }
+
+    function saveCartToStorage() {
+        localStorage.setItem("uzum_cart", JSON.stringify(cart));
+    }
+
+    // Savatga qo'shish
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if(!product) return;
+        const existing = cart.find(item => item.id === productId);
+        if(existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ id: product.id, quantity: 1, product: product });
+        }
+        saveCartToStorage();
+        updateCartUI();
+        // qisqa animatsiya yoki bildirishnoma
+        const btn = document.querySelector(`.add-to-cart[data-id='${productId}']`);
+        if(btn) {
+            btn.innerText = "✓ Qo'shildi";
+            setTimeout(() => { btn.innerText = "Savatga +"; }, 800);
+        }
+    }
+
+    function updateCartUI() {
+        const cartCountSpan = document.getElementById("cartCount");
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCountSpan.innerText = totalItems;
+
+        // Savat panelidagi ro'yxat
+        const cartContainer = document.getElementById("cartItemsList");
+        const totalPriceSpan = document.getElementById("cartTotalPrice");
+        let totalPrice = 0;
+
+        if(cart.length === 0) {
+            cartContainer.innerHTML = `<div class="empty-cart">🛍️ Savat bo‘sh. Mahsulot qo‘shing!</div>`;
+            totalPriceSpan.innerText = "0 so‘m";
+            return;
+        }
+
+        let html = '';
+        cart.forEach(item => {
+            const prod = item.product;
+            const itemTotal = prod.price * item.quantity;
+            totalPrice += itemTotal;
+            html += `
+                <div class="cart-item">
+                    <img class="cart-item-img" src="${prod.image}" alt="${prod.name}">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${prod.name}</div>
+                        <div class="cart-item-price">${formatPrice(prod.price)} so‘m</div>
+                        <div class="cart-item-actions">
+                            <button class="cart-qty-dec" data-id="${prod.id}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="cart-qty-inc" data-id="${prod.id}">+</button>
+                            <button class="cart-remove" data-id="${prod.id}">🗑️</button>
+                        </div>
+                    </div>
+                    <div>${formatPrice(itemTotal)} so‘m</div>
+                </div>
+            `;
+        });
+        cartContainer.innerHTML = html;
+        totalPriceSpan.innerText = formatPrice(totalPrice) + " so‘m";
+
+        // Event larni biriktirish
+        document.querySelectorAll('.cart-qty-dec').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                changeQuantity(id, -1);
+            });
+        });
+        document.querySelectorAll('.cart-qty-inc').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                changeQuantity(id, 1);
+            });
+        });
+        document.querySelectorAll('.cart-remove').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                removeCartItem(id);
+            });
+        });
+    }
+
+    function changeQuantity(productId, delta) {
+        const idx = cart.findIndex(i => i.id === productId);
+        if(idx !== -1) {
+            const newQty = cart[idx].quantity + delta;
+            if(newQty <= 0) {
+                cart.splice(idx,1);
+            } else {
+                cart[idx].quantity = newQty;
+            }
+            saveCartToStorage();
+            updateCartUI();
+            renderProducts(); // mahsulotlar ro'yxati yangilanmasa ham kartadagi summa va savat ko'rinishi yetarli, lekin asosiy sahifadagi 'savatda' holatini o'zgartirish uchun qayta render
+        }
+    }
+
+    function removeCartItem(id) {
+        cart = cart.filter(i => i.id !== id);
+        saveCartToStorage();
+        updateCartUI();
+        renderProducts();
+    }
+
+    function formatPrice(price) {
+        return new Intl.NumberFormat('uz-UZ').format(price);
+    }
+
+    // Mahsulotlarni filterlab chiqarish
+    function getFilteredProducts() {
+        let filtered = products;
+        if(activeCategory !== "all") {
+            filtered = filtered.filter(p => p.category === activeCategory);
+        }
+        if(searchQuery.trim() !== "") {
+            const query = searchQuery.trim().toLowerCase();
+            filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+        }
+        return filtered;
+    }
+
+    function renderProducts() {
+        const filtered = getFilteredProducts();
+        const grid = document.getElementById("productsGrid");
+        if(filtered.length === 0) {
+            grid.innerHTML = `<div style="text-align:center; width:100%; padding:60px;">Hech narsa topilmadi 😢</div>`;
+            return;
+        }
+        grid.innerHTML = filtered.map(product => {
+            // savatda mavjudmi va soni?
+            const cartItem = cart.find(i => i.id === product.id);
+            const inCartQty = cartItem ? cartItem.quantity : 0;
+            return `
+                <div class="product-card" data-id="${product.id}">
+                    <img class="product-img" src="${product.image}" alt="${product.name}">
+                    <div class="product-info">
+                        <div class="product-title">${product.name}</div>
+                        <div class="price">
+                            ${formatPrice(product.price)} so‘m
+                            ${product.oldPrice ? `<span class="old-price">${formatPrice(product.oldPrice)} so‘m</span>` : ''}
+                        </div>
+                        ${inCartQty > 0 ? `<div style="font-size:13px; color:#ff6a00; margin-bottom:8px;">Savatda: ${inCartQty} dona</div>` : ''}
+                        <button class="add-to-cart" data-id="${product.id}">Savatga +</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // tugmalarga event
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.dataset.id);
+                addToCart(id);
+            });
+        });
+        // karta ustiga bosganda mahsulot haqida oddiy alert (ixtiyoriy)
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if(e.target.classList.contains('add-to-cart')) return;
+                const id = parseInt(card.dataset.id);
+                const prod = products.find(p => p.id === id);
+                alert(`${prod.name}\nNarxi: ${formatPrice(prod.price)} so‘m\nKategoriya: ${prod.category}`);
+            });
+        });
+    }
+
+    // kategoriya va qidiruv o'zgarishlari
+    function initEventListeners() {
+        // kategoriya bosish
+        document.querySelectorAll('#categoriesList li').forEach(li => {
+            li.addEventListener('click', () => {
+                document.querySelectorAll('#categoriesList li').forEach(l => l.classList.remove('active'));
+                li.classList.add('active');
+                activeCategory = li.dataset.cat;
+                renderProducts();
+            });
+        });
+
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        searchBtn.addEventListener('click', () => {
+            searchQuery = searchInput.value;
+            renderProducts();
+        });
+        searchInput.addEventListener('keyup', (e) => {
+            if(e.key === 'Enter') {
+                searchQuery = searchInput.value;
+                renderProducts();
+            }
+        });
+
+        // savat paneli
+        const overlay = document.getElementById('cartOverlay');
+        const openBtn = document.getElementById('openCartBtn');
+        const closeBtn = document.getElementById('closeCartBtn');
+        openBtn.addEventListener('click', () => {
+            overlay.classList.add('open');
+        });
+        closeBtn.addEventListener('click', () => {
+            overlay.classList.remove('open');
+        });
+        overlay.addEventListener('click', (e) => {
+            if(e.target === overlay) overlay.classList.remove('open');
+        });
+
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            if(cart.length === 0) {
+                alert("Savat bo'sh. Iltimos mahsulot qo'shing!");
+                return;
+            }
+            alert("✅ Buyurtma qabul qilindi! Tez orada operator aloqaga chiqadi. Rahmat!");
+            cart = [];
+            saveCartToStorage();
+            updateCartUI();
+            renderProducts();
+            overlay.classList.remove('open');
+        });
+    }
+
+    // Boshlang'ich yuklash
+    loadCartFromStorage();
+    renderProducts();
+    initEventListeners();
+</script>
+</body>
+</html>
